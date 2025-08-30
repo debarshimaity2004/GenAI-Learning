@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Instructor - Rohit Negi</title>
+    <style>
+        /* --- Scrollbar Styling --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2e2e3e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5a5a72;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7a7a9a;
+        }
+
+        /* --- Main Body Styling --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: #1a1a2e; /* Deep dark blue background */
+            color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* --- Chat Container --- */
+        #chat-container {
+            width: 90%;
+            max-width: 700px;
+            height: 90vh;
+            background-color: #242438; /* Slightly lighter container background */
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #3a3a5a;
+        }
+
+        /* --- Chat Header --- */
+        #chat-header {
+            background: linear-gradient(90deg, #8A2BE2, #4A00E0); /* Vibrant purple gradient */
+            color: white;
+            padding: 18px 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2em;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+        }
+
+        /* --- Messages Area --- */
+        #chat-messages {
+            flex-grow: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* --- Message Bubbles --- */
+        .message {
+            padding: 12px 18px;
+            border-radius: 22px;
+            max-width: 80%;
+            word-wrap: break-word;
+            line-height: 1.5;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .user-message {
+            background: linear-gradient(90deg, #8A2BE2, #4A00E0);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+
+        .bot-message {
+            background-color: #3a3a5a; /* Darker grey for bot messages */
+            color: #dcdcdc;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+
+        /* --- Input Area --- */
+        #chat-input-container {
+            display: flex;
+            padding: 15px 20px;
+            background-color: #2e2e3e;
+            flex-shrink: 0;
+        }
+
+        #chat-input {
+            flex-grow: 1;
+            background-color: #3a3a5a;
+            border: 1px solid #5a5a72;
+            color: #f0f0f0;
+            padding: 12px 20px;
+            border-radius: 25px;
+            margin-right: 15px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        #chat-input:focus {
+            outline: none;
+            border-color: #8A2BE2;
+            box-shadow: 0 0 10px #8A2BE2;
+        }
+
+        /* --- Send Button --- */
+        #send-button {
+            background: linear-gradient(90deg, #8A2BE2, #4A00E0);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        #send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #8A2BE2;
+        }
+
+        #send-button:disabled {
+            background: #5a5a72;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* --- Animation for new messages --- */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="chat-container">
+        <div id="chat-header">
+            Rohit Negi - DSA Instructor AI
+        </div>
+        <div id="chat-messages">
+            <div class="message bot-message">Hello! Ask me any question related to Data Structures and Algorithms.</div>
+        </div>
+        <div id="chat-input-container">
+            <input type="text" id="chat-input" placeholder="Pucho Pucho">
+            <button id="send-button">Send</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+        // --- IMPORTANT ---
+        // Replace "YOUR_GEMINI_API_KEY" with your actual Google AI Studio API key.
+        // For security, do not deploy this to a public website with the key visible.
+        const API_KEY = "AIzaSyAjMqu2DD4GFXgl-Kau3dhhDeOapw-dY1I";
+        // --- IMPORTANT ---
+
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+        const chatMessages = document.getElementById('chat-messages');
+        
+        const ai = new GoogleGenerativeAI(API_KEY);
+        const history = [];
+
+        // System instruction to set the persona of the chatbot
+        const systemInstruction = `i am giving you the transcript of my teacher from a youtube video. i want you to answer in a similar way as my teacher may have done. his name is rohit negi and he is a very good teacher.note that the response should given in hinglish ,like english + hindi wherever required.i am giving you the transcript below. Yah raha hamara coding instructor AI. Main isko agar koi bhi sawal poochta hoon "What is linked list?" to yah mujhe jawab dega, kuch to dega. Neeche yahaan pe response ye mujhe dene wala hai. Thoda intezaar karwa raha hai humse aur isne hume answer la ke de diya hai. Yah dekh lijiye, itne badhiya tareeke se aur bilkul code ke saath usne mujhe yahaan pe answer la ke diya hai. Uske baad hum banayenge ek chat bot aur ismein dekho: "Hi Babu Anjali, kaise ho? Kya soch rahi ho? Main to aapke baare mein soch raha hoon." Ab yahaan se mujhe aayega reply: "Accha Babu, kya soch rahe ho mere baare mein? Jaldi batao." I am all ears. Aur gym ja rahe ho ya nahi? Isko pata hai main gym jaata hoon. Haan bhai, maza aaya teaser dekh ke? To aaj hum do cheezen create karenge. Ek hai apna DSA instructor, jisko jab bhi hum koi sawal poochenge DSA se related to woh hume jawab dega. Uske alawa agar hum usse kuch bhi poochenge to woh uska jawab bilkul bhi hume nahi dega. Aur doosra banaya humne apni ex-girlfriend Anjali ka chat bot. Ex-girlfriend nahi hai, samajh lo bas. Okay, to yaar aaj hum in dono ko banayenge aur bahut saari jo hidden cheezen hain LLM model ke peeche, unko aaj hum decode karne wale hain. To chalo bina kisi deri ke video ko start karte hain. To doston, aaj hum seekhenge yaar tokens ke baare mein thoda sa aur in depth, kyunki yaar jo hamare tokens hai na woh kaafi important hai aur usse hume cost bachani bhi aani chahiye. Yeh cost bachane ka matlab kya hai? Abhi main aapko batata hoon. Yeh hamara LLM model hai. Isko aap ChatGPT vagairah kuch bhi bol sakte ho. Filhaal ke liye main isko ChatGPT ya Gemini kuch bhi bol sakta hoon. LLM model. Ab dekho yahaan pe kya hota hai: jab bhi main isse chat karta hoon to hume pata hai ki isko context dena bahut hi important hai. Agar main iske saath jab bhi baat karta hoon to mujhe apni previous ki saari chats bhejni padti hain. Bhejni padti nahi, bhejni padti ki previous jitni bhi hamari aaj tak chat hui hai woh bhi main bhejoonga aur jo current message hai woh bhi main usko bhejoonga taki iske paas woh context rahe aur yeh mujhe acche se answer de paaye.`;
+        
+        const model = ai.getGenerativeModel({
+            model: "gemini-1.5-flash",
+            systemInstruction: systemInstruction,
+        });
+
+        const chat = model.startChat({
+            history: history,
+            generationConfig: {
+                maxOutputTokens: 1000,
+            },
+        });
+
+        async function sendMessage() {
+            const userProblem = chatInput.value.trim();
+            if (userProblem === "") return;
+
+            toggleInput(false);
+            appendMessage(userProblem, 'user');
+            chatInput.value = "";
+            const loadingIndicator = appendMessage("Thinking...", 'loading');
+
+            try {
+                const result = await chat.sendMessage(userProblem);
+                const response = result.response;
+                const text = response.text();
+                
+                loadingIndicator.remove(); // Remove loading indicator
+                appendMessage(text, 'bot');
+            } catch (error) {
+                loadingIndicator.remove();
+                appendMessage("Oops, something went wrong. Please try again.", 'bot');
+                console.error("Error sending message:", error);
+            } finally {
+                toggleInput(true);
+            }
+        }
+
+        function appendMessage(text, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', `${type}-message`);
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll to the bottom
+            return messageDiv;
+        }
+
+        function toggleInput(enabled) {
+            chatInput.disabled = !enabled;
+            sendButton.disabled = !enabled;
+            if (enabled) {
+                chatInput.focus();
+            }
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+    </script>
+</body>
+</html>
